@@ -1,0 +1,10 @@
+FROM node:24-slim AS build
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN VITE_DEMO=true npx vite build
+
+FROM nginx:alpine
+COPY demo/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /web/dist /usr/share/nginx/html

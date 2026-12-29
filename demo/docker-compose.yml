@@ -1,0 +1,59 @@
+# Self-contained demo stack. Run with `make demo`, which pins the project
+# name (pulse-demo) and the env file, so the repository's .env is never read.
+name: pulse-demo
+
+services:
+  db:
+    image: postgres:16
+    env_file: demo.env
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U pulse_demo -d pulse_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  replay:
+    image: pulse-demo-api
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile.api
+    env_file: demo.env
+    volumes:
+      - ../data/raw/histdata/XAUUSD:/data/XAUUSD:ro
+    command: sh -c "alembic upgrade head && python -m pulse.demo.replay --data-dir /data/XAUUSD"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: pulse-demo-api
+    env_file: demo.env
+    command: uvicorn pulse.demo.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "127.0.0.1:18000:8000"
+    depends_on:
+      replay:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  web:
+    image: pulse-demo-web
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile.web
+    ports:
+      - "127.0.0.1:15173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

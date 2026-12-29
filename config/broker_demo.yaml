@@ -1,0 +1,46 @@
+# FICTITIOUS broker terms, used only by the demo (`make demo`).
+# No real broker, account or contract: every number here is made up to
+# let the unchanged risk engine run on replayed data.
+
+instrument: XAUUSD
+quote_currency: USD
+
+contract:
+  min_size_oz: "1"
+  size_increment_oz: "1"
+  usd_per_oz_per_usd_move: "1.0"
+
+leverage:
+  ratio: 100
+  initial_margin_pct: "0.01"
+  maintenance_margin_pct: "0.005"
+
+spread:
+  min_usd: "0.40"
+  max_usd: "0.60"
+  default_usd: "0.50"
+  by_hour_utc: {}
+
+overnight_financing:
+  buy_pct_per_day: "-0.02"
+  sell_pct_per_day: "-0.01"
+  applied_at_local_time: "00:00"
+  timezone: "UTC"
+  applies_weekends_and_holidays: true
+
+trading_hours:
+  timezone: "America/New_York"
+  open_local_time: "18:00"
+  close_local_time: "17:00"
+  daily_pause:
+    start_local_time: "17:00"
+    end_local_time: "18:00"
+
+tax:
+  withholding_rate: "0.25"
+
+account:
+  # Demo account is in USD, so no currency conversion is involved.
+  currency: USD
+  usd_to_ils: "1"
+  fx_margin_pct: "0"

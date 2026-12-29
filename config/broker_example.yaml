@@ -1,0 +1,67 @@
+# FICTITIOUS broker terms: round example numbers, not the terms of a real
+# broker or account. Replace them with your own broker's terms before
+# reading anything into a cost, a position size or a stop distance.
+#
+# The results published in docs/ and in the README were computed with real
+# broker terms, which are not part of this repository. Running the reports
+# again with this file does not reproduce them exactly.
+#
+# Loaded by pulse.broker_config.load_broker_config(). Used by CostModel
+# (pulse.strategy.costs) and the Risk Engine rules (pulse.risk), so that
+# the backtest and paper trading price and size against the same numbers.
+
+instrument: XAUUSD
+quote_currency: USD
+
+contract:
+  # Minimum tradable size, and the increment every position size must be
+  # a multiple of. PULSE always trades the minimum size.
+  min_size_oz: "1"
+  size_increment_oz: "1"
+  # 1 USD of P&L per ounce per $1 move in XAU/USD.
+  usd_per_oz_per_usd_move: "1.0"
+
+leverage:
+  ratio: 100
+  initial_margin_pct: "0.01"
+  maintenance_margin_pct: "0.005"
+
+spread:
+  min_usd: "0.40"
+  max_usd: "0.60"
+  default_usd: "0.50"
+  # Optional per-UTC-hour overrides, e.g. {13: "0.45"}. Every hour without
+  # one falls back to default_usd.
+  by_hour_utc: {}
+
+overnight_financing:
+  # Negative = a daily cost, in % of the position value. Not charged by
+  # PULSE: positions are meant to be closed before the daily pause.
+  buy_pct_per_day: "-0.02"
+  sell_pct_per_day: "-0.01"
+  applied_at_local_time: "00:00"
+  timezone: "Asia/Jerusalem"
+  applies_weekends_and_holidays: true
+
+trading_hours:
+  # The usual hours of the gold market (closed from 17:00 to 18:00 in New
+  # York), written in the account's local time.
+  timezone: "Asia/Jerusalem"
+  open_local_time: "01:00"
+  close_local_time: "00:00"
+  daily_pause:
+    start_local_time: "00:00"
+    end_local_time: "01:00"
+
+tax:
+  # Withheld on net profits only.
+  withholding_rate: "0.25"
+
+account:
+  # The code reports money in ILS (field names end in _ils).
+  currency: ILS
+  # Placeholder: a fixed example rate, NOT today's.
+  usd_to_ils: "3.50"
+  # Many brokers add a markup when the account currency is not the
+  # instrument's quote currency. 0 means "not measured", not "no markup".
+  fx_margin_pct: "0"
